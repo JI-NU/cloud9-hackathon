@@ -55,11 +55,11 @@ on the bar at the top.
 
 - Your crosshair is recorded for every peek **relative to that peek's target**, with every shot and
   the points you scored.
-- The next player gets a different layout (other corners, other timings). The recording is
+- The next player gets other timings and, after the first round, other corners. The recording is
   re-anchored to their targets, so the ghost shows the same habits and scores exactly what it
   scored when it was recorded. `tests/fairness.test.js` checks this on 30 layouts.
-- **Tea time**: a ghost that is far ahead before a round picks up a cup of tea and plays that round
-  slower. You see the cup, the bar says `TEA TIME`, and the debrief counts the cups. Your own points
+- **Tea time**: a ghost that leads by 50 points or more before a round picks up a cup of tea and plays that round
+  slower, and the more it leads, the slower. You see the cup, the bar says `TEA TIME`, and the debrief counts the cups. Your own points
   are not touched.
 - It is kept in the browser's `localStorage` as one compact string (about 5,500 characters) and
   validated when it is read. Until somebody finishes a run of rank C or better, the opponent is a
@@ -119,7 +119,7 @@ js/core/                the rules: pure, deterministic, fixed 60 Hz tick, no DOM
   schedule.js           the 26 slots of a play from a seed
   duel.js               the simulation: input in, events out
   ghost.js              recorder, compact encoder / decoder, player
-  tea.js                slows a ghost down while it is far ahead
+  tea.js                slows a ghost down while it is ahead
   bot.js                plays through the same input as a person
   rival.js              the ghost's moods, lines and streaks (reads events only)
 js/store.js             localStorage: ghost, daily board, counters (validated on read)

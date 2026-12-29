@@ -35,11 +35,12 @@ only part of it is Junie's.
 | 2 | `02_fairness.md` | Reviewer and test author for a core it had not written: 42 new tests, a 9,000-replay stress run, rank simulation | **Found and fixed 7 bugs** (below); 60 tests green | 1,502,643 | 1.27 |
 | | | | **Total** | 1.82 M | **1.67** |
 
-## What Junie found in code written by the other agent (task 2)
+## What Junie found when it reviewed the rules (task 2)
 
 The brief was one property: *a ghost recorded on one layout must replay truthfully on any other
 layout: same points, and every shot it claims must visibly be on the target.* Junie turned that
-into a test over 30 layouts and it failed in ways the author had not seen:
+into a test over 30 layouts. This test and the rest of its review brought up seven defects that the author had
+not seen. Six were in code written by the other agent, one (number 3) was in Junie's own recorder:
 
 1. On swings, the two lanes had different lengths, so the ghost could "hit" a target that was not
    hittable at that tick. Fix: swing paths scale with the lane.

@@ -127,7 +127,7 @@ recorded *relative to each target* (section 5).
   real opponent); abandoned runs are never stored. A damaged or missing record falls back to the bundled `assets/default_ghost.js`
   (a hand-tuned "house" ghost: decent reactions, two peeks and the first runner get away; falls for one friendly).
 - With `REMATCH` you fight the run you just made.
-- **Tea time** (`js/core/tea.js`). A ghost that is far ahead gets bored: before rounds 2 to 5 it
+- **Tea time** (`js/core/tea.js`). A ghost that is ahead gets bored: before rounds 2 to 5 it
   picks up a cup of tea if it leads by 50, 150 or 400 points, and then moves and shoots 14, 28 or 36
   ticks later (on a runner, who is out for longer, later in proportion). A shot that comes too late gets away; the others score what the later moment is worth.
   It is never hidden: the ghost holds the cup, says so, the bar reads `TEA TIME`, and the debrief

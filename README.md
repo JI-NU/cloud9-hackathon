@@ -1,7 +1,7 @@
 # Booth Games
 
-Four small games for an esports event booth. Mouse only, no sign-up, nobody has to explain the rules, and each one is over in
-about two minutes or less.
+Four small games for an esports event booth. Mouse only, no sign-up, and nobody has to explain the rules. A usual game takes
+between 85 seconds and about two minutes.
 
 **[▶ Play them in your browser](https://ji-nu.github.io/cloud9-hackathon/)**
 

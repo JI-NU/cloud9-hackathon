@@ -47,8 +47,8 @@ Every night has three steps:
    always the one that catches the most: its number is big and bright. Take two, or hold out for four? Whoever does not click
    sees the traps go off by themselves, at the last moment.
 
-From the second night on one of them is a **copycat**: a thief in your colour with the ears of a cat, who runs exactly the
-way you ran on the night before. On the third night there are two, one for each of your ways.
+From the second night on one of them is a **copycat**: a thief in your colour with the ears of a cat, who runs the way
+you ran on the night before, without your stops and detours. On the third night there are two, one for each of your ways.
 
 On the third night the lights go out. You carry the only one.
 

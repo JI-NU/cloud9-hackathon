@@ -26,14 +26,14 @@ song (90 s in total).
 | Time | Section | What you do |
 |---|---|---|
 | 0-6 s | READY | Two slow practice targets that say `WAIT` and then `CLICK` |
-| 6-22 s | WARM-UP | A target every 0.8 s, short jumps |
+| 6-22 s | WARM-UP | At most one target every 0.8 s, short jumps |
 | 22-29 s | BUILD | Longer jumps, the first numbers |
 | 29-48 s | RUSH | The chorus: single targets and numbers in turn |
 | 48-67 s | KEEP IT UP | The crowd throws a beach ball, then a second one: click when it comes down. At the end both are one giant ball, and every click pumps it up until it bursts |
 | 67-86 s | CLUTCH | Like RUSH, double score |
 | 86-90 s | LAST SHOT | One big target worth five |
 
-Everybody gets the same 91 targets, one every 0.8 s. Whoever hits one after the other gets **gold** in between,
+Everybody gets the same 91 targets, never more than one every 0.8 s. Whoever hits one after the other gets **gold** in between,
 more and more of it, until the targets come more than twice as fast. Gold only gives bonus points: letting it
 go costs nothing.
 
