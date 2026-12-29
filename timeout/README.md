@@ -61,7 +61,7 @@ only the button KEEP THIS PAGE, which opens the page in a new tab.
 ## Run it
 
 Double-click `index.html` in this folder, or serve the folder from any static host. Use a current desktop browser
-(checked in Chrome on Windows and Chromium on Linux). The layout is 16:9 and scales to any window.
+(checked in Chrome on Windows and, on Linux, in Chromium, Firefox and WebKit, the engine of Safari). The layout is 16:9 and scales to any window.
 
 ## Booth setup
 

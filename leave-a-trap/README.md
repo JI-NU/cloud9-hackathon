@@ -78,7 +78,7 @@ to the nearest lit tile, so there is no wrong click.
 ## Run it
 
 Double-click `index.html` in this folder, or serve the folder from any static host. Use a current desktop browser
-(checked in Chrome on Windows and Chromium on Linux). The layout is 16:9 and scales to any window.
+(checked in Chrome on Windows and, on Linux, in Chromium, Firefox and WebKit, the engine of Safari). The layout is 16:9 and scales to any window.
 
 `?sample=1` opens a sample day with 23 *simulated* visitors, labelled on screen and kept apart from real data.
 

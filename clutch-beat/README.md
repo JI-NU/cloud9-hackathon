@@ -68,7 +68,7 @@ your hits light up one by one and spell **GG**. Every miss leaves a hole.
 ## Run it
 
 Double-click `index.html` in this folder, or serve the folder from any static host. Use a current desktop browser
-(checked in Chrome on Windows and Chromium on Linux); the layout is 16:9 (made for 1920x1080, usable
+(checked in Chrome on Windows and, on Linux, in Chromium, Firefox and WebKit, the engine of Safari); the layout is 16:9 (made for 1920x1080, usable
 from 1024x576).
 
 ## Booth setup
