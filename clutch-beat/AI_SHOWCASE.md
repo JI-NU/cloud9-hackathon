@@ -42,6 +42,10 @@ measure song -> write spec -> Junie task -> node --test (Junie) -> headless brow
 - **Junie tested what it could not see.** It had no browser in task 2, so it wrote a smoke test
   that loads every script into a `node:vm` context with a fake canvas and advances a fake clock
   through ATTRACT -> PLAY -> RESULTS -> ATTRACT. That test is why the first browser run was clean.
+  It also recorded the drawing calls, turned them into pictures with a small script of its own,
+  looked at them and fixed three things it saw there: names that overlapped on the results board,
+  a hit word that covered its target, and a demonstration that was too bright. (The scripts were
+  temporary, Junie removed them again.)
 - **Junie flagged design risks on its own**: "off-beat notes leave 0.2 s to travel half the
   screen — playtest this", and after the fix, "the note *after* the off-beat has the same problem".
   Both became rules in the chart generator.

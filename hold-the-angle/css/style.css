@@ -98,9 +98,10 @@ h1 span { font-size: 70px; vertical-align: 32px; color: var(--you); text-shadow:
 #dbStats { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 21px; font-weight: 800; }
 #dbStats td { padding: 5px 4px; border-top: 2px solid #dfe8f2; }
 #dbStats td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-#debriefBoard .row { font-size: 18px; padding: 2px 0; }
-#debriefBoard h3 { font-size: 15px; }
-#handover { position: absolute; left: 0; right: 0; bottom: 148px; text-align: center; font-size: 26px; font-weight: 900; letter-spacing: 3px; opacity: 0; transition: opacity .6s; color: var(--you); }
+#debriefBoard .row { font-size: 18px; line-height: 21px; padding: 0; }   /* five players, the line about the next ghost and the button: all have to fit below each other in every font */
+#debriefBoard h3 { font-size: 15px; margin-bottom: 2px; }
+#debriefBoard .meta { margin-top: 4px; }
+#handover { position: absolute; left: 0; right: 0; bottom: 130px; text-align: center; font-size: 26px; font-weight: 900; letter-spacing: 3px; opacity: 0; transition: opacity .6s; color: var(--you); }
 #handover.on { opacity: 1; }
 #handover.turned { color: var(--ghost); transition: color 1.2s, opacity .6s; }
 #handover .xh { display: inline-block; width: 30px; height: 30px; margin-right: 14px; vertical-align: -6px; border-radius: 50%; border: 5px solid currentColor; position: relative; }
