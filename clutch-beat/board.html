@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clutch Beat - second screen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox=%270%200%2032%2032%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%277%27%20fill=%27%230b0d14%27%2F%3E%3Ccircle%20cx=%2716%27%20cy=%2716%27%20r=%2711%27%20fill=%27none%27%20stroke=%27%23fff%27%20stroke-width=%272%27%2F%3E%3Ccircle%20cx=%2716%27%20cy=%2716%27%20r=%276%27%20fill=%27%23c6ff3d%27%2F%3E%3C%2Fsvg%3E">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #05060a; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <script src="assets/song.js"></script>
+  <script src="src/logic/rng.js"></script>
+  <script src="src/logic/shape.js"></script>
+  <script src="src/logic/judge.js"></script>
+  <script src="src/logic/ball.js"></script>
+  <script src="src/logic/chart.js"></script>
+  <script src="src/logic/board.js"></script>
+  <script src="src/logic/gallery.js"></script>
+  <script src="src/logic/play.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/venue.js"></script>
+  <script>
+    // Second screen: today's top 5 and what the last players drew. It reads the same browser
+    // storage as the game (a second window on the same machine), no network.
+    (function () {
+      'use strict';
+      const { board, gallery, chart, render, venue } = window.CB;
+      const { WIDTH, COLORS, fieldX, fieldY } = render;
+      const song = window.CB_SONG;
+      const { notes } = chart.buildChart(song);
+      const stage = render.createStage(document.getElementById('game'));
+      const p = render.createPainter(stage);
+      const store = (() => { try { return window.localStorage || {}; } catch (e) { return {}; } })();
+      // what venue.draw needs to know: a results screen at the rank of the last player
+      const view = { state: 'results', now: 0, milestoneAt: -Infinity, run: { song }, result: { rank: 'C' } };
+      let raw = null;
+      let top = [];
+      let drawn = [];
+      let shownAt = -Infinity;
+
+      function read() {
+        const day = board.dateKey(new Date());
+        const items = gallery.list(store, day);
+        const now = JSON.stringify([day, items.map((e) => e.player), board.topResults(store, day)]);
+        if (now === raw) return;
+        const fresh = raw !== null && items.length > 0 && (drawn.length === 0 || items[0].player !== drawn[0].player);
+        raw = now;
+        top = board.topResults(store, day);
+        drawn = items;
+        view.result.rank = items.length ? items[0].rank : 'C';
+        if (fresh) {
+          shownAt = performance.now();
+          view.milestoneAt = shownAt;
+        }
+      }
+
+      // A GG around (cx, cy); `part` (0..1) of the shots are already lit.
+      function letters(entry, cx, cy, scale, part) {
+        const limit = part * notes.length;
+        for (let i = 0; i < notes.length; i++) {
+          const x = cx + (fieldX(notes[i].x) - WIDTH / 2) * scale;
+          const y = cy + (fieldY(notes[i].y) - 0.43) * scale;
+          if (!entry || entry.hits[i] !== '1') p.ring(x, y, 0.0085 * scale, COLORS.grey, 0.0018, 0.8);
+          else if (i < limit) {
+            p.disc(x, y, 0.017 * scale, COLORS.lime, 0.16);
+            p.disc(x, y, 0.0095 * scale, COLORS.lime);
+          }
+        }
+      }
+
+      const format = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+      function frame(now) {
+        requestAnimationFrame(frame);
+        view.now = now;
+        stage.begin();
+        render.drawGrid(p, 0);
+        venue.draw(p, view, 0.9);
+        render.drawLogo(p, 0.06, 0.07, 0.07, 0, 'left');
+        p.text('EVERY SHOT THAT LANDS DRAWS A DOT', 0.06, 0.128, 0.022, COLORS.lime, 1, 'left');
+
+        const last = drawn[0];
+        const part = Math.max(0, Math.min(1, (now - shownAt) / 3000));
+        letters(last, 0.6, 0.4, 0.86, part);
+        if (last) {
+          p.text(board.playerLabel(last.player), 0.6, 0.655, 0.036, COLORS.lime);
+          p.text(`${format(last.score)}   RANK ${last.rank}`, 0.6, 0.703, 0.036, COLORS.white, 1, 'center', 900);
+        } else p.text('NOBODY HAS PLAYED YET', 0.6, 0.67, 0.036, COLORS.white);
+
+        const x = 1.46;
+        p.rect(x - 0.27, 0.06, 0.54, 0.43, COLORS.bg, 0.72);
+        p.text("TODAY'S BEST", x, 0.105, 0.038, COLORS.lime);
+        if (top.length === 0) p.text('BE THE FIRST', x, 0.24, 0.032, COLORS.white, 0.7);
+        top.forEach((row, i) => {
+          const y = 0.172 + i * 0.064;
+          const own = last && row.player === last.player;
+          if (own) p.rect(x - 0.25, y - 0.03, 0.5, 0.06, COLORS.lime);
+          const ink = own ? COLORS.bg : COLORS.white;
+          p.text(`${i + 1}`, x - 0.23, y, 0.03, own ? COLORS.bg : COLORS.lime, 1, 'left');
+          p.text(board.playerLabel(row.player), x - 0.185, y, 0.026, ink, 1, 'left');
+          p.text(format(row.score), x + 0.17, y, 0.03, ink, 1, 'right');
+          p.text(row.rank || '', x + 0.22, y, 0.03, own ? COLORS.bg : COLORS.lime);
+        });
+
+        const before = drawn.slice(1, 4);
+        if (before.length) p.text('BEFORE THAT', x, 0.545, 0.024, COLORS.lime);
+        before.forEach((entry, i) => {
+          const cx = x - 0.185 + i * 0.185;
+          p.rect(cx - 0.085, 0.575, 0.17, 0.15, COLORS.bg, 0.72);
+          letters(entry, cx, 0.632, 0.125, 1);
+          p.text(board.playerLabel(entry.player), cx, 0.697, 0.0165, COLORS.white);
+        });
+        stage.end();
+      }
+
+      window.addEventListener('resize', () => stage.resize());
+      window.addEventListener('storage', read);
+      setInterval(read, 1000);
+      read();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hold the Angle — Board</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox=%270%200%2032%2032%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%277%27%20fill=%27%231b2440%27%2F%3E%3Cg%20fill=%27none%27%20stroke=%27%23ff8a1f%27%20stroke-width=%273%27%20stroke-linecap=%27round%27%3E%3Ccircle%20cx=%2716%27%20cy=%2716%27%20r=%277%27%2F%3E%3Cpath%20d=%27M16%204v7M16%2021v7M4%2016h7M21%2016h7%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>
+  :root { --ink: #1d3557; --you: #ff7a00; --ghost: #2a7de1; --grey: #8a9bb0;
+    --v: min(1vh, .5vw); }   /* the size of everything: narrow windows and wide fonts must not push the ghost off the screen */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: linear-gradient(#bfe1fb, #f7fbff 70%); color: var(--ink);
+    font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
+  main { height: 100%; display: grid; grid-template-columns: 1.25fr 1fr; gap: 4vw; padding: calc(5 * var(--v)) 5vw; }
+  h1 { margin: 0; font-size: calc(7.4 * var(--v)); font-weight: 900; letter-spacing: .2vw; text-shadow: calc(.5 * var(--v)) calc(.5 * var(--v)) 0 #fff, calc(1 * var(--v)) calc(1 * var(--v)) 0 var(--you); }
+  h2 { margin: calc(3 * var(--v)) 0 calc(1.2 * var(--v)); font-size: calc(3 * var(--v)); letter-spacing: .5vw; color: #2b4a73; }
+  .row { display: flex; align-items: baseline; gap: 1.6vw; white-space: nowrap; font-size: calc(5.6 * var(--v)); font-weight: 900; padding: calc(1.1 * var(--v)) 1.4vw; border-top: calc(.4 * var(--v)) solid #fff; font-variant-numeric: tabular-nums; }
+  .row b { color: var(--you); width: 3vw; font-size: calc(4 * var(--v)); }
+  .row span { flex: 1; }
+  .row em { font-style: normal; font-size: calc(3.6 * var(--v)); color: var(--grey); width: 3vw; text-align: right; }
+  .row.new { background: #fff1e0; border-radius: calc(1.2 * var(--v)); animation: in .6s cubic-bezier(.2,1.5,.4,1); }
+  @keyframes in { 0% { transform: translateX(-4vw); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .none { font-size: calc(4 * var(--v)); font-weight: 800; color: var(--grey); padding: calc(3 * var(--v)) 0; }
+  .right { display: flex; flex-direction: column; justify-content: center; }
+  .ghost { position: relative; background: #fff; border-radius: calc(2.4 * var(--v)); padding: calc(3.4 * var(--v)) 2.6vw; box-shadow: 0 calc(1 * var(--v)) 0 rgba(29,53,87,.18); }
+  .ghost .k { font-size: calc(2.6 * var(--v)); font-weight: 800; letter-spacing: .5vw; color: var(--ghost); }
+  .ghost .n { font-size: calc(7 * var(--v)); font-weight: 900; margin-top: calc(.6 * var(--v)); }
+  .ghost .p { font-size: calc(11 * var(--v)); font-weight: 900; color: var(--ghost); line-height: 1; font-variant-numeric: tabular-nums; }
+  .ghost .t { font-size: calc(2.3 * var(--v)); white-space: nowrap; font-weight: 800; margin-top: calc(1.4 * var(--v)); letter-spacing: .2vw; }
+  #face { position: absolute; right: 0; top: calc(-10.5 * var(--v)); width: calc(34 * var(--v)); height: calc(40 * var(--v)); }
+  .counts { display: flex; gap: 2vw; margin-top: calc(4 * var(--v)); }
+  .counts div { flex: 1 1 0; min-width: 0; background: rgba(255,255,255,.8); border-radius: calc(2 * var(--v)); padding: calc(2.2 * var(--v)) 1vw; text-align: center; }
+  .counts b { display: block; font-size: calc(8 * var(--v)); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+  .counts span { font-size: calc(1.9 * var(--v)); font-weight: 800; letter-spacing: .12vw; white-space: nowrap; }
+  .counts .w b { color: var(--you); } .counts .h b { color: var(--ghost); }
+  footer { position: fixed; left: 5vw; bottom: calc(2.4 * var(--v)); font-size: calc(1.9 * var(--v)); font-weight: 700; letter-spacing: .2vw; color: #2b4a73; opacity: .7; }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>HOLD THE ANGLE</h1>
+    <h2>TODAY'S TOP 5</h2>
+    <div id="top"></div>
+  </section>
+  <section class="right">
+    <div class="ghost">
+      <canvas id="face"></canvas>
+      <div class="k">THE GHOST TO BEAT</div>
+      <div class="n" id="gName">—</div>
+      <div class="p" id="gPts">0</div>
+      <div class="t">RANK C OR BETTER: THE NEXT PLAYER FIGHTS YOU</div>
+    </div>
+    <div class="counts">
+      <div><b id="cAll">0</b><span>CHALLENGERS</span></div>
+      <div class="w"><b id="cWin">0</b><span>BEAT THE GHOST</span></div>
+      <div class="h"><b id="cHold">0</b><span>GHOST HELD</span></div>
+    </div>
+  </section>
+</main>
+<footer>SECOND SCREEN · UPDATES BY ITSELF · NO NETWORK NEEDED</footer>
+<script src="js/core/ghost.js"></script>
+<script src="assets/default_ghost.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ghostart.js"></script>
+<script>
+// Second-screen board. Same browser profile, another window: it reads what the game stored and
+// refreshes on the browser's storage event (and every 2 s as a fallback). No network.
+(function () {
+  var Store = window.HTA.Store, lastKey = '', lastNo = -1;
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function el(id) { return document.getElementById(id); }
+  function render() {
+    var day = Store.loadDay(), g = Store.loadGhost();
+    var key = JSON.stringify(day) + '|' + g.ghost.name + '|' + g.ghost.total;
+    if (key === lastKey) return;
+    lastKey = key;
+    var newest = day.last ? day.last.no : -1, h = '';
+    if (!day.top.length) h = '<div class="none">NO RUNS YET — BE THE FIRST</div>';
+    day.top.forEach(function (e, i) {
+      h += '<div class="row' + (e.no === newest && newest !== lastNo ? ' new' : '') + '"><b>' + (i + 1) + '</b><span>' + Store.label(e.no) + '</span>' + fmt(e.score) + '<em>' + e.rank + '</em></div>';
+    });
+    lastNo = newest;
+    el('top').innerHTML = h;
+    el('gName').textContent = g.house ? 'THE HOUSE' : g.ghost.name;
+    el('gPts').textContent = fmt(g.ghost.total);
+    el('cAll').textContent = day.players; el('cWin').textContent = day.beat; el('cHold').textContent = day.held;
+  }
+  // The current ghost in person. It cheers when it has held, and is new when somebody took over.
+  var cv = el('face'), pen = cv.getContext('2d');
+  function draw(ms) {
+    requestAnimationFrame(draw);
+    var r = cv.getBoundingClientRect(), k = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(r.width * k), h = Math.round(r.height * k), t = ms / 1000, Art = window.HTA.GhostArt;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, w, h);
+    Art.ghost(pen, w * 0.5, h * 0.58, h / 235, { t: t, mood: t % 9 < 5 ? 'smug' : t % 9 < 7 ? 'laugh' : 'calm', look: Art.look(el('gName').textContent), gx: -0.7, gy: 0.2 });
+  }
+  requestAnimationFrame(draw);
+  window.addEventListener('storage', render);
+  setInterval(render, 2000);
+  render();
+  window.__HTA_BOARD = { render: render };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booth Games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox=%270%200%2032%2032%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%277%27%20fill=%27%2312171f%27%2F%3E%3Crect%20x=%276%27%20y=%276%27%20width=%279%27%20height=%279%27%20rx=%272%27%20fill=%27%23ff7a2f%27%2F%3E%3Crect%20x=%2717%27%20y=%276%27%20width=%279%27%20height=%279%27%20rx=%272%27%20fill=%27%23ff6f9f%27%2F%3E%3Crect%20x=%276%27%20y=%2717%27%20width=%279%27%20height=%279%27%20rx=%272%27%20fill=%27%234b9cff%27%2F%3E%3Crect%20x=%2717%27%20y=%2717%27%20width=%279%27%20height=%279%27%20rx=%272%27%20fill=%27%23c6ff3d%27%2F%3E%3C%2Fsvg%3E">
+<meta name="description" content="Four small games for an esports event booth: mouse only, about two minutes or less."><meta property="og:title" content="Booth Games"><meta property="og:description" content="Four small games for an esports event booth: mouse only, about two minutes or less."><meta property="og:image" content="https://ji-nu.github.io/cloud9-hackathon/timeout/docs/pictures/bonk.jpg"><meta property="og:url" content="https://ji-nu.github.io/cloud9-hackathon/">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12171f; color: #eef2f7; font: 17px/1.45 "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 44px 28px 36px; }
+  h1 { margin: 0; font-size: 44px; font-weight: 900; letter-spacing: -.01em; line-height: 1.1; }
+  header p { margin: 8px 0 28px; font-size: 19px; color: #a9b5c4; }
+  .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 26px; }
+  article { display: flex; flex-direction: column; background: #1c232e; border-radius: 16px; overflow: hidden; }
+  a { color: inherit; }
+  .pic img { display: block; width: 100%; height: auto; border-bottom: 5px solid var(--c); }
+  h2 { margin: 16px 22px 0; font-size: 27px; font-weight: 900; line-height: 1.15; }
+  article p { flex: 1; margin: 5px 22px 16px; color: #c5cfdb; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 0 22px 22px; font-size: 15px; color: #a9b5c4; }
+  .go { padding: 9px 26px; border-radius: 10px; background: var(--c); color: #12171f; font-size: 17px; font-weight: 900; letter-spacing: .06em; text-decoration: none; }
+  .go:hover, .pic:hover + h2 ~ .row .go { filter: brightness(1.14); }
+  .more { margin-left: auto; }
+  a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 10px; }
+  footer { margin-top: 28px; font-size: 15px; color: #a9b5c4; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Booth Games</h1>
+    <p>Four small games for an esports event booth. Mouse only. Pick one.</p>
+  </header>
+  <div class="games">
+    <article style="--c:#ff7a2f">
+      <a class="pic" href="timeout/" tabindex="-1" aria-hidden="true"><img src="timeout/docs/pictures/bonk.jpg" width="1280" height="720" alt=""></a>
+      <h2>TIMEOUT!</h2>
+      <p>You are the coach. Draw every player a line, press GO, and stop time when it goes wrong.</p>
+      <div class="row"><a class="go" href="timeout/" aria-label="Play TIMEOUT!">PLAY</a><span>3 rounds, 90 seconds to 2 minutes</span><a class="more" href="timeout/board.html" aria-label="Second screen of TIMEOUT!">second screen</a></div>
+    </article>
+    <article style="--c:#ff6f9f">
+      <a class="pic" href="leave-a-trap/" tabindex="-1" aria-hidden="true"><img src="leave-a-trap/docs/pictures/catch.jpg" width="1280" height="720" alt=""></a>
+      <h2>Leave a Trap</h2>
+      <p>A heist in three nights. Steal the loot, leave a trap, catch the thieves who want it too.</p>
+      <div class="row"><a class="go" href="leave-a-trap/" aria-label="Play Leave a Trap">PLAY</a><span>one player, about 2 minutes</span><a class="more" href="leave-a-trap/board.html" aria-label="Second screen of Leave a Trap">second screen</a></div>
+    </article>
+    <article style="--c:#4b9cff">
+      <a class="pic" href="hold-the-angle/" tabindex="-1" aria-hidden="true"><img src="hold-the-angle/docs/pictures/held.jpg" width="1280" height="720" alt=""></a>
+      <h2>Hold the Angle</h2>
+      <p>A crosshair duel against the ghost of the person who played just before you.</p>
+      <div class="row"><a class="go" href="hold-the-angle/" aria-label="Play Hold the Angle">PLAY</a><span>5 rounds, 85 seconds</span><a class="more" href="hold-the-angle/board.html" aria-label="Second screen of Hold the Angle">second screen</a></div>
+    </article>
+    <article style="--c:#c6ff3d">
+      <a class="pic" href="clutch-beat/" tabindex="-1" aria-hidden="true"><img src="clutch-beat/docs/pictures/giant.jpg" width="1280" height="720" alt=""></a>
+      <h2>Clutch Beat</h2>
+      <p>Aim and rhythm. Your shots play the melody of the song.</p>
+      <div class="row"><a class="go" href="clutch-beat/" aria-label="Play Clutch Beat">PLAY</a><span>one song, 90 seconds, sound on</span><a class="more" href="clutch-beat/board.html" aria-label="Second screen of Clutch Beat">second screen</a></div>
+    </article>
+  </div>
+  <footer>MIT licence. The code, the tests and how they were built: <a href="https://github.com/JI-NU/cloud9-hackathon">github.com/JI-NU/cloud9-hackathon</a></footer>
+</main>
+</body>
+</html>

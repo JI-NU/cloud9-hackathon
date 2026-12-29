@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clutch Beat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox=%270%200%2032%2032%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%277%27%20fill=%27%230b0d14%27%2F%3E%3Ccircle%20cx=%2716%27%20cy=%2716%27%20r=%2711%27%20fill=%27none%27%20stroke=%27%23fff%27%20stroke-width=%272%27%2F%3E%3Ccircle%20cx=%2716%27%20cy=%2716%27%20r=%276%27%20fill=%27%23c6ff3d%27%2F%3E%3C%2Fsvg%3E">
+<meta name="description" content="A 90-second aim-and-rhythm game: your shots play the melody of the song."><meta property="og:title" content="Clutch Beat"><meta property="og:description" content="A 90-second aim-and-rhythm game: your shots play the melody of the song."><meta property="og:image" content="https://ji-nu.github.io/cloud9-hackathon/clutch-beat/docs/pictures/giant.jpg"><meta property="og:url" content="https://ji-nu.github.io/cloud9-hackathon/clutch-beat/">
+  <style>
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #05060a;
+    }
+
+    #game {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <script src="assets/song.js"></script>
+  <script src="src/logic/rng.js"></script>
+  <script src="src/logic/shape.js"></script>
+  <script src="src/logic/judge.js"></script>
+  <script src="src/logic/ball.js"></script>
+  <script src="src/logic/chart.js"></script>
+  <script src="src/logic/board.js"></script>
+  <script src="src/logic/gallery.js"></script>
+  <script src="src/logic/play.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/beachball.js"></script>
+  <script src="src/venue.js"></script>
+  <script src="src/screens.js"></script>
+  <script src="src/how.js"></script>
+  <script src="src/game.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

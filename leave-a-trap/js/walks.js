@@ -1,0 +1,16 @@
+// The first thieves of a day are tested against the walks of the people of the house: eight SIMULATED walks.
+// They are replaced one by one as soon as real visitors have walked. n: who (negative = staff), a: the way in, see pack() in core.js.
+(function (root) {
+  'use strict';
+  root.WALKS = [
+    { n: -1, a: '1l8q1u8v23902c932m932w9434993d9d3m9i3u9j3z9a4391488s4e8k4n8g4v8b54865d825m7x5v7t647p6d7k6m7g6v7c75787e777m7d7u7g837c8d788m748v71956x9e6v9o6w9y6ya870ag73aj7dap7kay7lb87mbi7nbs7oc27qcc7rcm7scw7sd57ode7kdo7hdx7fe77heh7ier7key7if67ffg7gfq7ifz7kg97ngj7pgt7rh27uhc7whm7yhw81i583if85ip88iy8aj88cji8fjs8hk18j' },
+    { n: -2, a: '1m8p1w8p268p2f8q2o8v2x9036943f983p983z9749974j974t965194568v5b8m5g8e5m865v81647y6e7z6o7z6y8078807i817s8182828c828m838w8396849g849q85a084a980ai7xas7yb17wb67obd7ibn7jbx7kc77mch7ncr7od07oda7ldj7hds7ee27cec7eem7gev7if47gfd7ffn7hfx7kg67mgg7ogq7rh07th97vhj7yht80i282ic85im87iw89j58cjf8ejp8gjz8j' },
+    { n: -3, a: '1l8q1u8v238t2b8o2k8q2t8v32903b943j993s9d419i4a9m4k9n4u9m549m5e9l5o9l5t9o5z9s689v6i9u6s9u729t7c9s7m9r7w9q869q8g9p8p9o8z9n999m9j9l9t9oa29sab9waka0aua4b3a7bcabbmaebuaac2a4c99ych9sco9wcua4cxadczand6aodgaldqajdzage9aeejabesa9f2a6fca4fla1fv9yg59wge9tgo9rgy9oh89mhh9jhr9hi19eia9cik99iu97j394jd92jn8zjw8xjz8w' },
+    { n: -4, a: '1m8p1w8p268p2g8p2q8p308p398q3i8v3r8z418y4b8y4l8y4v8z54945c985l9d5q9j5w9q649u6e9v6o9u6y9t789s7i9r7s9r829q8c9p8m9o8w9n969n9g9m9q9la09kaa9jak9jau9ib49hbe9gbo9fby9fc89ech9dcr9cd19bdb9adl9adv99e598ef97ep96ez96f995fj94ft93g392gd92gn91gx90h78zhh8yhr8yi18xib8wil8viv8uj58ujf8tjp8sjz8r' },
+    { n: -5, a: '1m8p1w8p268p2e8u2n8z2w8u348p3d8u3m8y3r8q418q4a8q4f8h4k884p804v7r507j567a5b725h6u5n6m5w6i666f6g6g6p6i6z6k796l7j6n7t6o836q8d6r8n6t8w6u966w9g6x9q6za071aa72ak74au75b377bd78bn7abx7bc77dch7fcr7gd17ida7jdk7ldu7me47oee7peo7rew7jf37gfd7ffn7hfw7kg67mgg7ogq7rgz7th97vhj7yhs80i282ic85im87iv89j58cjf8ejp8gjy8j' },
+    { n: -6, a: '1l8o1u8j238e2c8a2k852t80327w3b7r3k7n3t7j407c45734e6y4n6u4w6r556n5f6j5o6g5y6g686h6i6j6r6k716m7b6n7l6p7v6q856s8f6t8p6v8z6x986y9i709s71a273ac74am76aw77b679bg7abp7cbz7dc97fcj7gct7id37jdd7ldn7mdw7oe67peg7rer7oew7jf47gfd7ffn7hfx7kg67mgg7ogq7rh07th97vhj7yht80i282ic85im87iw89j58cjf8ejp8gjz8jk18j' },
+    { n: -7, a: '1m8p1w8p268p2g8p2q8p308p3a8p3k8p3u8p448p4d8o4m8j4v8e548a5c855l815u7w637s6d7p6n7p6w7r757x7d817n817x8287828h838r8391849b849l859v85a585ae80an7xax7yb77zbh80br80c181cb82cl83cv82d47ydd7udm7qdw7ne57jef7heo7jex7jf57gfe7ffo7ify7kg87mgh7pgr7rh17thb7whk7yhu80i483id85in87ix8aj78cjg8ejq8hk08j' },
+    { n: -8, a: '1m8p1w8p258r2e8w2m8w2v8r348r3d8w3k933p9b3w9f469f4g9e4q9e509e5a9d5k9d5q9i5x9r659v6f9v6p9u6z9t799s7j9r7t9r829q8c9p8m9o8w9n969n9g9m9q9la09kaa9jak9iau9ib49hbe9gbo9fby9ec89eci9dcs9cd29bdc9adm9adw99e698eg97eq96f096fa95fk94fu93g492ge92gn91gx90h78zhh8yhr8yi18xib8wil8viv8uj58ujf8tjp8sjz8r' }
+  ];
+  if (typeof module !== 'undefined') module.exports = root.WALKS;
+})(typeof window !== 'undefined' ? window : globalThis);
