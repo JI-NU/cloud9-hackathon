@@ -289,6 +289,9 @@ The numbers agree. In the old chart a target came every 0.2 to 0.4 s from BUILD 
 screen height away from the one before, and was visible for only 0.6 s. That is a chart for people who play such
 games every day.
 
+Our simulations had asked the wrong question. In 200 runs for each of 18 cases they told us which rank a hit rate gets (50% of
+the targets: C or D, 97%: S or A), and never which hit rate a person gets.
+
 So the question became: what does somebody get who has never played this? A simulated person
 answers it, with a hand that needs time to move (Fitts's law), eyes that need time to see, a sense of rhythm that is
 off by some milliseconds, and the habit of clicking too early. 400 plays each:

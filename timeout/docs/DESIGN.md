@@ -64,7 +64,7 @@ same page, photo included, ready to be saved or shared. The second screen shows 
 coach too, so nobody has to block the machine for it.
 
 - **Nothing is uploaded.** There is no server, no account and no picture on the way. The code holds the
-  address of `take.html` and, behind the `#`, a ticket of about 100 letters (113 at most): headline, name,
+  address of `take.html` and, behind the `#`, a ticket of about 100 characters (113 at most): headline, name,
   score, rank, stars, date, and who stood where on the photo in which pose. The phone draws the page again from that.
   What stands behind a `#` is not even sent to the host.
 - The ticket is packed bit by bit (`js/ticket.js`) and carries a checksum. A damaged one says THE DOG ATE
@@ -77,7 +77,10 @@ coach too, so nobody has to block the machine for it.
   that runs from files. Otherwise there is no code, only the button KEEP THIS PAGE, which opens the page in
   a new tab on this machine.
 - The front page stays for 45 seconds when there is a code, instead of 25: time to get a phone out.
-- Not tested yet: a real phone in front of a real screen.
+- The entrant read the code from a real screen with a real phone on 30 December 2026, and the page opened. They also saw
+  something cut off at the right edge. Looking for it, Claude Code found that the game itself, opened on a phone with
+  Android, ran over the edge of the screen: there `innerWidth` counts the canvas for as long as that is too wide. Both
+  screens now ask the document for the size of the window, and a test holds them to it.
 
 ## Booth behaviour
 

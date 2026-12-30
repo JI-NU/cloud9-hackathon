@@ -21,8 +21,9 @@
   var path = null, at = 0, demo = null, bg = null, painted = -1, fx = [], shake = 0, cut = null, banner = null, sorry = 0, lit = 0, popped = 0, holdR = 0, clicked = -9, shown = 0, skip = 0, score = [0, 0], labels = { key: null, list: [] }, aired = [], played = false;   // lit: stars that have popped up, popped: when the last one did. clicked: the last click, shown: since when the end has its button. skip: seconds by which a click has moved the films that show how to play. aired: what the title has shown
 
   // ---------- helpers
+  // The window as the document knows it. innerWidth is no good: on Android it counts the canvas as long as that is wider than the screen.
   function fit() {
-    var k = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; K = Math.max(1, Math.min(2, k * (window.devicePixelRatio || 1)));
+    var d = document.documentElement, k = Math.min(d.clientWidth / W, d.clientHeight / H); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; K = Math.max(1, Math.min(2, k * (window.devicePixelRatio || 1)));
     cv.width = Math.round(W * K); cv.height = Math.round(H * K); bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height; painted = -1;
   }
   addEventListener('resize', fit); fit();

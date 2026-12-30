@@ -13,7 +13,8 @@
   var fx = [], bub = [], cut = null, coach = { face: 'calm', s: '', t: 0 }, big = null, hype = 0, shake = 0, cam = { x: 800, y: 500, z: 1 };
 
   // ---------- helpers
-  function fit() { var k = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; K = Math.max(1, Math.min(2, k * (window.devicePixelRatio || 1))); cv.width = Math.round(W * K); cv.height = Math.round(H * K); }
+  // The window as the document knows it. innerWidth is no good: on Android it counts the canvas as long as that is wider than the screen.
+  function fit() { var d = document.documentElement, k = Math.min(d.clientWidth / W, d.clientHeight / H); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; K = Math.max(1, Math.min(2, k * (window.devicePixelRatio || 1))); cv.width = Math.round(W * K); cv.height = Math.round(H * K); }
   addEventListener('resize', fit); fit();
   function pos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
   function inside(b, p) { return p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h; }

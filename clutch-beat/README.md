@@ -1,12 +1,12 @@
 # Clutch Beat
 
-**[▶ Play it in your browser](https://ji-nu.github.io/cloud9-hackathon/clutch-beat/)** · [second screen](https://ji-nu.github.io/cloud9-hackathon/clutch-beat/board.html) · mouse only · one song · 90 seconds · sound on
+**[▶ Play it in your browser](https://ji-nu.github.io/cloud9-hackathon/clutch-beat/)** · [video](https://youtu.be/s6n9bm40uj8) (2:42) · [second screen](https://ji-nu.github.io/cloud9-hackathon/clutch-beat/board.html) · mouse only · one song · 90 seconds · sound on
 
 [![Clutch Beat, playing by itself](docs/pictures/demo.webp)](https://ji-nu.github.io/cloud9-hackathon/clutch-beat/)
 
 A 90-second aim-and-rhythm mini-game for an esports event booth. Targets arrive on the beat of one
 song, and your shots play its melody: hit and it sings, miss and it falls silent. Mouse only, no
-keyboard, no name entry. Three small films without words show how to play. You play once, get a score, a rank and a player number,
+keyboard, no name entry. Three short clips without words show how to play. You play once, get a score, a rank and a player number,
 find out what your shots have been drawing, and the machine resets itself for the next person in the
 queue. It is plain HTML, canvas and JavaScript, with no dependencies, no build step and no network
 requests.
@@ -20,7 +20,7 @@ requests.
 ## The 90 seconds
 
 The attract screen shows a demo of the rule and today's top 5. Clicking `CLICK TO PLAY` shows
-how to play in three small films without words, and the next click starts the
+how to play in three short clips without words, and the next click starts the
 song (90 s in total).
 
 | Time | Section | What you do |
@@ -113,7 +113,7 @@ src/audio.js        the song and its gate, the music clock, synthesised sound ef
 src/render.js       canvas helpers and effects
 src/venue.js        background: stage lights, section colours, crowd
 src/beachball.js    the beach balls, the giant one and its burst
-src/how.js          the three small films that show how to play
+src/how.js          the three short clips that show how to play
 src/screens.js      drawing of the attract, play and results screens
 src/game.js         state machine and input
 src/main.js         boot, URL parameters, frame loop
@@ -121,7 +121,8 @@ tools/              the song as code; `node tools/make_song.js` renders it (Node
 tests/              node:test suites
 docs/DESIGN.md      design spec
 docs/junie-prompts/ the prompts given to JetBrains Junie
-docs/pictures/      the pictures on this page: screenshots of the game
+docs/junie-sessions/ Junie's session records, made readable: notes, commands, results
+docs/pictures/      the pictures on this page and in AI_SHOWCASE.md
 ```
 
 `window.__CB` exposes `state`, `time`, `score`, `combo`, `gold` and `counts` for automated checks.
@@ -144,5 +145,7 @@ node --test
 
 ## Built with JetBrains Junie
 
-This game was built with JetBrains Junie. See [AI_SHOWCASE.md](AI_SHOWCASE.md) for how it was used, and for what a second
-agent, Claude Code, changed afterwards; [`.junie/`](.junie/) has the guidelines Junie worked from.
+JetBrains Junie (CLI) wrote the first version of this game, and a second agent, Claude Code, changed it afterwards.
+The story, the real prompts and the costs are in [AI_SHOWCASE.md](AI_SHOWCASE.md): the agent that wanted to see its own game.
+[`.junie/`](.junie/) has the guidelines Junie worked from, and [`docs/junie-sessions/`](docs/junie-sessions/) what it thought, ran and saw,
+minute by minute.

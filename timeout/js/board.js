@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var A = window.ART, STORE = window.STORE, cv = document.getElementById('c'), c = cv.getContext('2d'), K = 1, s = null, raw = '', img = null, since = 0, t0 = performance.now(), INK = A.INK, YE = A.YELLOW;
-  function fit() { var k = Math.min(innerWidth / 1600, innerHeight / 900); cv.style.width = 1600 * k + 'px'; cv.style.height = 900 * k + 'px'; K = Math.max(1, Math.min(2, k * (devicePixelRatio || 1))); cv.width = Math.round(1600 * K); cv.height = Math.round(900 * K); }
+  function fit() { var d = document.documentElement, k = Math.min(d.clientWidth / 1600, d.clientHeight / 900); cv.style.width = 1600 * k + 'px'; cv.style.height = 900 * k + 'px'; K = Math.max(1, Math.min(2, k * (devicePixelRatio || 1))); cv.width = Math.round(1600 * K); cv.height = Math.round(900 * K); }
   function read() {
     var n = STORE.load(), r = JSON.stringify([n.day, n.plays, n.news && n.news.n]); if (r === raw) return; raw = r; s = n; since = performance.now(); img = null;
     if (n.news && n.news.photo) { var i = new Image(); i.onload = function () { img = i; }; i.src = n.news.photo; }

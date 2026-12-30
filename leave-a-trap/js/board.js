@@ -5,7 +5,7 @@
   var A = window.ART, S = window.STORE, T = window.LT, WHO = window.WHO, CCTV = window.CCTV, TV = window.TV, cv = document.getElementById('c'), c = cv.getContext('2d'), K = 1, W = 1600, H = 900, INK = A.INK, YE = A.YE, TEAL = A.TEAL, text = A.text;
   var s = S.load(), raw = '', hot = {}, t0 = performance.now(), ROWS = 8, PAGE = 6;   // PAGE: seconds per page of the list
   var side = { clip: null, at: 0, turn: 0, shown: [], hurry: false };   // the right half: pages of the list, and a clip after every second one
-  function fit() { var k = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; K = Math.max(1, Math.min(2, k * (devicePixelRatio || 1))); cv.width = W * K; cv.height = H * K; }
+  function fit() { var d = document.documentElement, k = Math.min(d.clientWidth / W, d.clientHeight / H); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; K = Math.max(1, Math.min(2, k * (devicePixelRatio || 1))); cv.width = W * K; cv.height = H * K; }
   addEventListener('resize', fit); fit(); cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   function newest(d) { return d.clips.length ? d.clips[0].id : 0; }
   function read() {

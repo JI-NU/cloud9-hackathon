@@ -1,6 +1,6 @@
 # TIMEOUT!
 
-**[▶ Play it in your browser](https://ji-nu.github.io/cloud9-hackathon/timeout/)** · [second screen](https://ji-nu.github.io/cloud9-hackathon/timeout/board.html) · mouse only · 3 rounds · 90 seconds to 2 minutes
+**[▶ Play it in your browser](https://ji-nu.github.io/cloud9-hackathon/timeout/)** · [video](https://youtu.be/dx5dezPX2MU) (2:47) · [second screen](https://ji-nu.github.io/cloud9-hackathon/timeout/board.html) · mouse only · 3 rounds · 90 seconds to 2 minutes
 
 [![TIMEOUT!, playing by itself](docs/pictures/demo.webp)](https://ji-nu.github.io/cloud9-hackathon/timeout/)
 
@@ -25,7 +25,7 @@ audio files (everything is drawn and synthesised at run time).
 
 1. **Title**: a run that goes wrong, a call for help, the whistle, two new lines, and more of them get
    home. That is the whole game, shown before you touch anything. Click
-   anywhere: three small films without words show how to play, and the next click starts.
+   anywhere: three short clips without words show how to play, and the next click starts.
 2. **Three rounds.** The squad has to get from the left to HOME on the right, past the guards.
 
    | Round | Squad | What is new |
@@ -49,7 +49,7 @@ The coach on the front page holds up a card: TAKE IT HOME. The code on it opens 
 a phone, photo included, ready to be saved or shared.
 
 Nothing is uploaded. The code holds the address of [`take.html`](take.html) and, behind the `#`, a
-ticket of about 100 letters (113 at most) that says what happened and who stood where on the photo. The
+ticket of about 100 characters (113 at most) that says what happened and who stood where on the photo. The
 phone draws the page again from that. There is no server, no account and no personal data: coaches get a funny name
 (COACH WAFFLES), nobody types anything.
 
@@ -99,7 +99,7 @@ take.html               the front page on a phone
 js/core.js              the rules: pure, deterministic, 60 steps per second, no DOM
 js/fields.js            the 96 fields that are played (picked by simulation, see docs/DESIGN.md)
 js/demos.js             the runs on the title
-js/how.js               how to play: three small films without words
+js/how.js               how to play: three short clips without words
 js/news.js              headlines: what happened, told by a newspaper
 js/press.js             the photo and the ticket of a front page, and the page drawn from a ticket
 js/ticket.js            packs a front page into letters, with a checksum
@@ -111,7 +111,8 @@ js/app.js, js/board.js  scenes and input, second screen
 tests/                  node:test suites
 docs/DESIGN.md          design notes, with everything that was measured
 docs/junie-prompts/     the prompts given to JetBrains Junie
-docs/pictures/          the pictures on this page: screenshots of the game
+docs/junie-sessions/    Junie's session records, made readable: notes, commands, results
+docs/pictures/          the pictures on this page and in AI_SHOWCASE.md
 ```
 
 ## Tests
@@ -135,6 +136,7 @@ node --test
 
 The QR code maker (`js/qr.js`), the ticket that carries the front page (`js/ticket.js`) and their tests were
 written by JetBrains Junie (CLI). It then reviewed the rules, which it had not written, and mended two of
-the four promises it had been asked to break (`tests/promises.test.js`).
-See [AI_SHOWCASE.md](AI_SHOWCASE.md) for who did what, with the real prompts and costs, and
-[`.junie/`](.junie/) for the guidelines Junie worked from.
+the four promises it had been asked to break (`tests/promises.test.js`). A second AI agent, Claude Code, wrote the rest.
+The story, the real prompts and the costs are in [AI_SHOWCASE.md](AI_SHOWCASE.md): the whistle that made things worse.
+[`.junie/`](.junie/) has the guidelines Junie worked from, and [`docs/junie-sessions/`](docs/junie-sessions/) what it thought, ran and saw,
+minute by minute.

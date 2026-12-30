@@ -2,7 +2,8 @@
 const test = require('node:test'), assert = require('node:assert'), { open, saved, until, start, steal, put, SPOTS, reach } = require('./page.js');
 const sample = () => require('../js/sample.js');
 let day = null; const done = () => { if (!day) { const g = reach(3, 2, 'over'); until(g, 'end'); day = saved(g); } return day; };   // what a whole game leaves behind
-test('the second screen draws an empty day, a full day and the sample day', () => {
+test('the second screen draws an empty day, a full day and the sample day, and both screens fit a phone that takes the canvas for its own width, as Android does', () => {
+  for (const page of ['index.html', 'board.html']) { const g = open(page, ''), d = g.w.document.documentElement; Object.assign(d, { clientWidth: 412, clientHeight: 839 }); Object.assign(g.w, { innerWidth: 1601, innerHeight: 3261 }); g.w.on.resize(); assert.strictEqual(g.w.document.getElementById().style.width, '412px'); }
   const e = open('board.html', ''); e.run(3); assert.ok(e.said.has('NO TRAPS YET.')); const s = open('board.html', '?sample=1'); s.run(14); assert.ok(s.said.has('MOST WANTED TODAY') && [...s.said].some(x => /^STOLE \d OF 3, CAUGHT \d+, \d STARS?, \$[\d,]+, NO\. \d+ OF \d+$/.test(x))); const full = open('board.html', '', { leaveatrap9: JSON.stringify(done()) }); full.run(8); assert.ok(full.said.has('JUST NOW: ' + full.w.WHO.name(1, full.w.STORE.dayNumber(done()))));
 });
 test('the second screen never needs more than three pages, and every trap that still stands is on them', () => {

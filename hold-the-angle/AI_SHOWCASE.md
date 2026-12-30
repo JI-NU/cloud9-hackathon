@@ -1,89 +1,171 @@
-# AI_SHOWCASE — how Hold the Angle was built with JetBrains Junie (and what Junie did not do)
+# The score was right, the picture lied
 
-Written on the day of the build (2026-12-23), updated on 2026-12-24 and 28. Costs and token counts are from Junie CLI's own
-`--log-prompt-usage` output. This file is honest about the split: two agents built this game, and
-only part of it is Junie's.
+**In Hold the Angle you shoot at targets that peek around corners, side by side with a ghost: the replay of an earlier player.
+The ghost got the right points for every shot. But the screen could show it shooting at the sky while it said GHOST HEAD, a hit
+on the head. JetBrains' coding agent Junie caught the lie, and the culprit was a file that Junie itself had finished a quarter
+of an hour earlier.**
 
-## Setup
+![Left: the ghost's crosshair is in the sky, above the target, and the screen says GHOST HEAD. Right: after the repair the crosshair is at the edge of the target's head.](docs/pictures/before_after.jpg)
 
-- **Junie CLI 26.12.2** on WSL2 Ubuntu, run headless (`junie "<task>"`) with Bring Your Own Key
-  (Anthropic, model `claude-sonnet-5-6`). No IDE was open.
-- **Claude Code** (a second agent) was the designer, the author of everything outside Junie's two
-  tasks, and the tester with a real browser.
-- Junie worked from [`.junie/guidelines.md`](.junie/guidelines.md) and
-  [`docs/DESIGN.md`](docs/DESIGN.md). The exact prompts are in
-  [`docs/junie-prompts/`](docs/junie-prompts/).
+*The blue circle is the crosshair of the ghost, and the round pictures show it three times as large. Left: 142 points for a hit
+on the head, but the crosshair is in the sky. Right: after Junie's repair the same shot is where it belongs, at the very edge of
+the head, just inside the yellow line. (The same player on the same layout. We made the picture for this page, but the game
+itself calculated both places, with its code from before and after the repairs. The player is not a person, Junie made it up for
+its test.)*
 
-## Who did what
+- **The prompt that worked:** when the ghost claims a head, its crosshair must really be on that head, at that very moment.
+- **The bug that Junie caught:** its own recorder kept only every second position of the crosshair, just as our first prompt had
+  ordered. A second one, in our own code, would have shown up in about one of three duels against the ghost that comes with the
+  game.
+- **The change that was rejected:** an easy repair for another bug. Junie thought of it, and dropped it, because then a click on
+  the floor would have counted as a hit.
+
+**Who made it:** one human and two AI agents. Claude Code designed the game and wrote most of it, the prompts for Junie, and
+this page. **Junie CLI** built the recorder that turns a player into a ghost, and then reviewed the rules, which it had not
+written. (Two runs on 23 December, 11 minutes, 1.67 US dollars. [Junie's part of our
+video](https://youtu.be/L4fDcc26Qr0?t=128).) The human played the game and said what had to change. The links in this text lead
+to the exact places in [Junie's session records](docs/junie-sessions/).
+
+## The prompt that worked
+
+A ghost is recorded on one layout of targets and replayed on another. That works because its crosshair is stored as a distance
+from the place where the target's head comes out. It is easy to check that the ghost gets the same points there. We also wanted
+the picture to be true. Our prompt asked for both under the title "Ghost fairness (the important one)" ([the whole
+prompt](docs/junie-prompts/02_fairness.md)). This is the sentence about the picture (a slot is one target, a tick is a sixtieth
+of a second, exposed means out of its cover, and a zone is the head or the body):
+
+> every `ghostShot` event with a scoring outcome must happen while that slot's target is exposed, and at that tick the ghost
+> crosshair must really be on the zone it claims
+
+The ghost had to prove this on 30 other layouts. If it failed, Junie had to repair the rules, "so that what the booth audience
+sees is true". The prompt also named four places where it might break. The bug in the picture was in none of them.
+
+## The bug that Junie caught
+
+Junie read the rules, and [wrote the test before it changed anything](docs/junie-sessions/02_fairness.md#own-eyes):
+
+> Before touching anything, I want to see the fairness failures with my own eyes, so I'm writing the fairness test first and
+> running it against the current code.
+
+The computer players that we use in our tests are too tidy to find this bug: when they shoot, their crosshair rests or moves
+smoothly. So Junie made up a wild one. This is its comment in the test:
+
+> A player who does everything a person could do and a bot does not: throws the crosshair around every tick, fires on the first
+> or last ticks a target can be hit, clips the very edge of the head or body, and wastes shots while waiting.
+
+[7 of the 15 tests were red](docs/junie-sessions/02_fairness.md#seven-red), and [one line of the
+output](docs/junie-sessions/02_fairness.md#the-line) is the shot in the picture: the ghost claims a head, and its crosshair is
+155 pixels away from it. (The last two brackets are the two places on the screen.)
+
+```
+seed 5000 slot 3 (PL-stand, peek), tick 44 after appear: claims head, crosshair (617.5, 370), head (655, 520)
+```
+
+**The bug was in Junie's own recorder.** It stored every second position of the crosshair, and replayed the one in between as
+the average of its two neighbours. That is how our first prompt had ordered it. But the wild player was at the left edge of the
+screen, one tick later on the head, and one tick later at the upper right. The place on the head was not stored, and halfway
+between the other two is a point in the sky. Junie had [suspected this](docs/junie-sessions/02_fairness.md#quick-flick) when it
+read its own file again. Now the recorder keeps the place of every hit.
+
+**Would our visitors have seen it?** This one hardly: it takes a very wild hand to put the crosshair into the sky. But the test
+had found a second one of its kind. A target could slide out sideways on one layout and upward on another, and then a shot at a
+head on its way out or back landed beside it. The first visitor plays against a ghost that comes with the game. We let this
+ghost play 1,000 duels with the code of that morning. Its score was right every time, and in 353 of them at least one hit on the
+head was shown just beside the head. (`node docs/before/count.js` counts again.)
+
+Three minutes after the first red run [all 60 tests were green](docs/junie-sessions/02_fairness.md#60-green). But "[the chosen
+seeds alone don't prove much](docs/junie-sessions/02_fairness.md#stress)", Junie noted, and it let ghosts play 9,000 more games.
+[Every hit was on its target](docs/junie-sessions/02_fairness.md#9000).
+
+## The easy repair that Junie turned down
+
+Another bug of that morning: a click on the feet of a standing target did not count. Junie made the feet count, and then some of
+its own tests [turned red](docs/junie-sessions/02_fairness.md#four-red). The ghost may have hit the feet of a standing target,
+and in the replay a crouching one is in its place. The crouching body is shorter, so the same shot ended up below the floor.
+
+The easy repair was to give every target the same tall hit area, standing or crouching. We have tried it for this page: all 60
+tests stay green, and a click on the floor under a crouching target counts as a hit. Junie [had seen that
+coming](docs/junie-sessions/02_fairness.md#same-length). It dropped the idea, and [let the crosshair of the ghost stop at the
+floor](docs/junie-sessions/02_fairness.md#the-floor) instead:
+
+> The fix is a single Math.min plus a comment, and it keeps the rule that the body is what you see.
+
+![Terminal: a fairness test that fails 7 of 15 cases. Then: two of the four failing tests were mistakes in my new tests, while the other two exposed a real bug. Then: 60 tests, all of which passed.](docs/pictures/junie_terminal.jpg)
+
+*What Junie printed on 23 December, redrawn from the saved output. The second yellow bar is this repair. (Two of the four red
+tests were mistakes in the tests themselves, and [Junie says so](docs/junie-sessions/02_fairness.md#two-mistakes).) The yellow
+bars are ours, `[...]` marks lines left out, and long commands and local paths are cut.*
+
+## Put the bug back yourself
+
+All it takes is Node.js (we use version 20) and this folder. In `js/core/ghost.js`, in the function `shot`, replace `at % 2 ===
+1` with `false`. Then the recorder forgets the hits in between again:
+
+```
+$ node --test --test-reporter=tap tests/fairness.test.js
+[...]
+    seed 5000 slot 3 (PL-stand, peek), tick 44 after appear: claims head, crosshair (617.5, 370), head (655, 520)
+```
+
+It is, letter for letter, the line that Junie saw on 23 December. All four games of the wild player turn red, tests 5 to 8, and
+the bots do not notice a thing. (Test 13 turns red as well: it checks that the ghost that comes with the game is up to date.) It
+takes about a second.
+
+---
+
+# The record
+
+**Setup.** Junie CLI 26.12.2 on WSL2 Ubuntu, run from the terminal (not inside an IDE) with our own Anthropic key, model
+`claude-sonnet-5-6`. Junie gave small side jobs to `claude-haiku-5-5`, and the numbers include them. It worked from one file per
+task in [`docs/junie-prompts/`](docs/junie-prompts/), from [`docs/DESIGN.md`](docs/DESIGN.md) and from
+[`.junie/guidelines.md`](.junie/guidelines.md). One rule there keeps the rules of the game apart from everything on the screen,
+and that is why Junie could test them without a browser. Nothing had been committed to git yet when Junie worked on it, and the
+public history begins on 29 December. So the times, tokens and costs on this page come from Junie CLI's own session data, and so
+do the old versions of the files that we compared with today's.
+
+**Who did what.**
 
 | Part | Author |
 |---|---|
-| Game design, `docs/DESIGN.md`, `.junie/guidelines.md` | Claude Code |
-| **`js/core/ghost.js`: recorder, compact text format with checksum, validating decoder, player; `tests/ghost.test.js`** | **Junie (task 1)** |
-| `js/core/rng.js`, `site.js`, `schedule.js`, `duel.js`, `bot.js` (first version) | Claude Code |
-| **Review of that core, 42 tests (`schedule`, `duel`, `fairness`), and seven fixes in `site.js`, `schedule.js`, `duel.js`, `ghost.js`** | **Junie (task 2)** |
-| `js/app.js`, `js/paint.js`, `js/sfx.js`, `js/store.js`, `index.html`, `board.html`, CSS, `tests/store.test.js`, README | Claude Code |
-| Second pass on 2026-12-24, no Junie: `js/core/rival.js`, `js/core/tea.js`, `js/ghostart.js`, `js/scenery.js`, `tests/rival.test.js` (6 tests), `tests/tea.test.js` (7 tests), a rewrite of `js/paint.js` (the grouping card is unchanged), and the matching parts of `js/app.js`, `js/sfx.js`, CSS and `board.html` | Claude Code |
-| Third pass on 2026-12-28, no Junie, after the entrant had played the game and found the runners too fast: half the speed, a first runner that teaches, a new house ghost (`js/core/site.js`, `schedule.js`, `bot.js`, `tea.js`, `js/paint.js`, `js/app.js`, `js/store.js`, `assets/default_ghost.js` and tests), and `js/how.js` with the three small films that show how to play. One of Junie's tests in `tests/schedule.test.js` was changed with the rule it checks: a runner now has a fixed lane | Claude Code |
-| Browser playtests (headless Chromium with real mouse events), screenshots, tuning | Claude Code |
+| `js/core/ghost.js` (recorder, a text format with a checksum, a decoder that refuses damaged texts, player) and `tests/ghost.test.js` | **Junie, task 1** |
+| Review of the rules: `tests/schedule.test.js`, `duel.test.js` and `fairness.test.js`, and seven repairs in `js/core/` | **Junie, task 2** |
+| Design, the first version of the other rules, pictures, sound, screens, playing it in real browsers, the prompts | Claude Code. The human played the game and asked for slower runners |
+| Two later passes on 24 and 28 December: a stage for every round, a face and a voice for the ghost, a handicap for a ghost that is ahead, slower runners | Claude Code, no Junie. One of Junie's tests changed together with the rule that it checks |
 
-## Task log
+**Task log.**
 
-| # | Prompt | What Junie did | Result | Tokens | Cost (USD) |
+| # | Task | Result | Time | Tokens | US dollars |
 |---|---|---|---|---|---|
-| 1 | `01_ghost.md` | Ghost core from an interface spec: per-slot recorder, `HTAG\|1\|…` format (zigzag base64url deltas, FNV-1a checksum), decoder that returns `null` for anything invalid, interpolating player | 303 lines, 18 tests green first time; a 26-slot run encodes to about 4,600 characters (limit was 40,000) | 313,945 | 0.40 |
-| 2 | `02_fairness.md` | Reviewer and test author for a core it had not written: 42 new tests, a 9,000-replay stress run, rank simulation | **Found and fixed 7 bugs** (below); 60 tests green | 1,502,643 | 1.27 |
-| | | | **Total** | 1.82 M | **1.67** |
+| 1 | [The ghost, from a description of its interface](docs/junie-prompts/01_ghost.md) | 303 lines, and 18 tests green at the first run | 2:20 | 0.31 M | 0.40 |
+| 2 | [Review of rules it had not written](docs/junie-prompts/02_fairness.md) | 42 new tests, seven bugs found and repaired, 9,000 replays, a table of the ranks that players of different skill reach ([Junie's closing report](docs/junie-sessions/02_fairness.md#report)) | 8:17 | 1.50 M | 1.27 |
+| | **Total** (of the unrounded numbers) | | 11 min | 1.82 M | **1.67** |
 
-## What Junie found when it reviewed the rules (task 2)
+**The seven bugs.** Numbers 3 and 4 came from Junie's recorder, built the way our prompt had ordered it. (Number 4 was repaired
+in the rules.) The other five were in code that Claude Code had written. Numbers 1 to 5 are about the ghost, the last two about
+every shot at a body, whoever fires it.
 
-The brief was one property: *a ghost recorded on one layout must replay truthfully on any other
-layout: same points, and every shot it claims must visibly be on the target.* Junie turned that
-into a test over 30 layouts. This test and the rest of its review brought up seven defects that the author had
-not seen. Six were in code written by the other agent, one (number 3) was in Junie's own recorder:
+1. The two lanes of the runners had different lengths, so the ghost could hit a runner who could not be hit at that moment.
+2. A target could come sideways on one layout and upward on another, so the ghost shot beside heads (the second bug of the
+   story). In the 1,000 duels it is 385 of 19,000 hits, about 2 of 100.
+3. A hit between two stored positions was replayed as their average (the first bug of the story).
+4. Fractions of a pixel could turn a hit at the very edge into a miss.
+5. Wasted shots of the ghost cost it points, but were not always shown.
+6. The body that counts was not the body that is drawn. It was too narrow, and it ended above the feet of a standing target and
+   below the floor under a crouching one.
+7. A hit on the body got half the speed bonus, and the design gives the full one. Junie repaired it and added: "If halving was
+   intended, it's a one-line revert."
 
-1. On swings, the two lanes had different lengths, so the ghost could "hit" a target that was not
-   hittable at that tick. Fix: swing paths scale with the lane.
-2. A slot could be a sideways peek on one seed and an upward peek (crate, window) on another, so a
-   recorded body shot could land on a head-only target. Fix: the direction is fixed per slot index.
-3. The path is stored every second tick; a quick flick between two samples replayed as a miss.
-   Fix: the recorder keeps the exact position of each hit.
-4. Sub-pixel positions made edge hits flip after encoding. Fix: whole pixels in the simulation.
-5. The ghost's wild shots vanished when the new layout had a shorter cue. Fix: they fire on the
-   slot's first or last tick.
-6. The body hit zone was narrower than the drawing. Fix: it matches the drawing.
-7. Body hits got half the speed bonus, against the spec. Fix: full bonus.
+**What we would do again**
 
-None of these showed up in the browser playtest that had "passed" just before: the ghost's score
-was always right; what the audience saw was sometimes untrue. That is exactly the kind of defect a
-booth game cannot have, and exactly the kind a property test finds.
+- **Leave something open.** Task 1 gave Junie the functions to offer, the limits (size, never crash, refuse damaged texts), the
+  rule to keep every second position, and a list of tests. The text format was left open. Junie chose one, measured it, and
+  listed the limits that it had to choose itself.
+- **A checksum, and a test that gets past it.** The checksum was [Junie's own idea](docs/junie-sessions/01_ghost.md#checksum).
+  With one, nearly every damaged text is refused at the door, and the code behind it is hardly tested. So Junie gave half of its
+  500 damaged texts [a fresh, matching checksum](docs/junie-sessions/01_ghost.md#fresh-checksum).
 
-## What worked
-
-- **Interface first.** Task 1 was given only an API and constraints (size limit, never throw,
-  reject damaged strings). Junie picked the format itself, measured it, and listed the limits it
-  had to invent (shots per slot, tick range) so the caller could check them.
-- **Parallel work without collisions.** Each prompt named the files Junie owned and said that the
-  others were being edited at the same time. Junie stayed inside them both times.
-- **Junie as the second pair of eyes.** Giving Junie code it did not write, plus one sharp
-  property to defend, produced more value per dollar than asking it to write more code.
-- **`.junie/guidelines.md`** carried the hard constraints (file://, classic scripts, no
-  `Math.random` in the core, validated storage) across sessions.
-
-## Why there was a second pass
-
-A strict look at the finished game showed that four of its five rounds had the same flat backdrop, and
-that the ghost, the idea the whole game rests on, was a dashed circle with a label. The rules did not
-change: the four test files Junie had written ran unmodified and still passed. The same check found a wrong sentence on the
-second screen ("beat it and the next player fights you", while the real condition is rank C) and
-replaced it.
-
-## What needed the other agent or a person
-
-- Everything visual: Junie did not run a browser in these tasks. The look, the sound and the
-  screen flow were built and checked by Claude Code with headless Chromium.
-- Decisions about fun: how long a target stays out, how strong the house ghost is, whether a
-  rank D run may replace the ghost.
-- Playing it. The entrant did so on 2026-12-28: clear rules, enjoyable, but the runners too fast. The simulated beginners had
-  missed two runners out of three as well, and we had read that as a number, not as a feeling.
-- Still to do by people: play it at a real booth distance.
+**What Junie did not do.** It ran no browser in these tasks, and said so in its report. The look, the sound, and every question
+of fun came from Claude Code and the human. And no test found what the human saw in the first game, five days later: the targets
+that run from corner to corner were too fast. Our simulated beginners had missed at least two of three, and we had never looked
+at that number. Now the runners have half the speed. Junie's fairness test has not changed by a letter, and it is still green.
+Still to do: play it at a real booth, from a real distance.

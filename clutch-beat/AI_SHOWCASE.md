@@ -1,147 +1,183 @@
-# AI_SHOWCASE — how Clutch Beat was built with JetBrains Junie
+# The agent that wanted to see its own game
 
-> Written on day 1 of the build (2026-12-23), last updated on 2026-12-28. Numbers are from Junie CLI's own
-> `--log-prompt-usage` log.
+**In Clutch Beat you shoot targets to a song, and your hits draw a big GG. A target that you miss leaves a hole in the letters.
+After one test game the screen said 29 SHOTS MISSING, and all 57 tests were green. Then Junie, JetBrains' coding agent, opened a
+screenshot that nobody had asked it for, and saw "about 22 or 23" holes. There were 23. Our prompt had asked for the wrong
+number, and one of Junie's own tests made sure that it was shown.**
 
-## Setup
+![Left: the result screen that Junie opened, with its 23 holes numbered. Right: the caption said 29 shots missing before the repair and says 23 after it.](docs/pictures/before_after.jpg)
 
-- **Junie CLI 26.12.2** on WSL2 Ubuntu, installed with the official script, run **headless**
-  (`junie "<task>"`) with **Bring Your Own Key** (Anthropic, model `claude-sonnet-5-6`).
-  No IDE was open. See "Who did what" below for the split between Junie and the second agent.
-- A second agent (Claude Code) acted as the designer and tester: it measured the song of the first
-  version, wrote the spec (`docs/DESIGN.md`) and the data file (`assets/song.js`), ran the game in a real
-  headless Chromium, looked at screenshots, and turned what it saw into the next Junie task.
-- The prompts given to Junie are in `docs/junie-prompts/`, word for word except for one local path that was replaced by a
-  placeholder. (`../verify.js`, which one of them mentions, was a helper script outside of this folder.)
+*On the left is the screenshot that Junie took and opened. Only the rings around the holes and their numbers were added for this
+page ([the same screenshot without them](docs/pictures/junie_screenshot.jpg)). The other six misses came from a part of the song
+in which you followed an orb with the mouse. That part had no place in the letters.*
 
-## The loop
+- **The bug that Junie caught:** a wrong number on the screen, and a green test that demanded it.
+- **The prompt that worked,** after a bug that Junie had missed: "Make the layout testable instead of eyeballed."
+- **What was thrown out:** two things of ours that Junie had built as ordered. The game was far too hard, and one part of it,
+  following an orb with the mouse, was boring.
+
+**Who made it:** one human and two AI agents. **Junie CLI** wrote the first version of the game: five runs on 23 December, 31
+minutes, 4.63 US dollars ([Junie's part of our video](https://youtu.be/s6n9bm40uj8?t=124)). [The first
+command](docs/junie-sessions/00_smoke.md) went out at 10:26, and at 10:45 there was [a whole
+game](docs/junie-sessions/02_game.md), from the title to the result screen. Claude Code wrote the specification, the prompts and
+this page, ran the game in a real browser, and later made it nearly twice as large. (Three quarters of the lines that Junie
+wrote in `src/` are still there.) The human chose what to build, and played. The links in this text lead to the exact places in
+[Junie's session records](docs/junie-sessions/).
+
+## The bug that Junie caught
+
+One of our prompts was a list of nine repairs. One of them was a line under the letters: "show the missed count as `N SHOTS
+MISSING` when there are gaps". We had taken the missed count and the gaps for the same number. They were not. Junie [took the
+number from the statistics](docs/junie-sessions/03_polish.md#the-miss-stat), and its test demanded it.
+
+Nobody had asked Junie to look at the game. The prompt only mentioned that we had run it in a browser without a window (headless
+Chromium). Junie found one on the disk, wrote a remote control for it in about 60 lines, let a simulated player play, took three
+screenshots, and opened them. This is from [its notes](docs/junie-sessions/03_polish.md#29-or-23):
+
+> I'm also noticing the MISS count of 29 is higher than the gray circles I can see, about 22 or 23 across both G's, so the orb
+> misses might be explaining the gap.
+
+Half a minute after it had opened the pictures, the caption counted the holes, and so did the test. In that test a player hits
+one target and misses all the others, so the caption has to say "all but one":
+
+```js
+// only tap targets are part of the GG: missed orb beats leave no hole
+assert.ok(game.texts.has(`${built.notes.length - 1} SHOTS MISSING`));
+```
+
+![Terminal: All 57 tests pass. Opened file results.png. Then the smoke test was changed, and the missing-shots message now reads the gaps.](docs/pictures/junie_terminal.jpg)
+
+*What Junie printed on 23 December, redrawn from the saved output. (It does not print its notes, so "22 or 23" is not in the
+picture.) The yellow bars are ours, `[...]` marks lines left out, and long commands and local paths are cut.*
+
+## It was not the first time that Junie wanted to look
+
+About ten minutes earlier it had to do without a browser. Our prompt for the playable game said "You cannot open a browser
+here", and asked for a test that plays a full game in a simulated one. Junie wrote a file with ten tests, and all ten passed on
+the first try. But it [had not seen its game yet](docs/junie-sessions/02_game.md#not-checked):
+
+> All 10 smoke tests pass, but I haven't checked the layout yet; next I'll look for an SVG rasteriser to render frames from a
+> stub canvas.
+
+In plain words: it looked for any program that could paint the game. It found no browser, but a library for pictures, and wrote
+[two throw-away scripts](docs/junie-sessions/02_game_scripts/). One plays the game and notes every drawing command, the other
+paints those commands. Then it looked at ten moments of its game, and [found three things to
+repair](docs/junie-sessions/02_game.md#three-fixes):
+
+> The frames look right and the "GG" reveal reads clearly, but three fixes are needed: leaderboard text overlaps on RESULTS,
+> orb-beat words and bursts cover the orb, and the attract demo is too dim.
+
+(RESULTS is the result screen. An orb-beat word is the PERFECT that appears at the orb, and the attract demo is the game that
+plays by itself behind the title.)
+
+![Left, what Junie saw: the word PERFECT hides the orb, and the name runs into the score. Right, after its repair: both are easy to read.](docs/pictures/junie_drew.jpg)
+
+*Two details, before and after the repair. We made them again with Junie's two scripts and the code of that moment.*
+
+## The prompt that worked: make the layout testable
+
+One bug slipped past Junie's eyes. The ring around the button PLAY AGAIN grows and fades, and at its largest it ran through the
+caption with the missing shots. Junie had thought of this while it planned the caption: the ring "[might brush the second
+line](docs/junie-sessions/03_polish.md#brush)". But its screenshot caught the ring while it was small, and it [noted that the
+layout looks fine](docs/junie-sessions/03_polish.md#looks-fine). Claude Code saw it on a later screenshot, the left one here:
+
+![Left, 23 December: the ring around PLAY AGAIN runs through the words 23 SHOTS MISSING. Right, today: the ring stays clear of the caption.](docs/pictures/ring_and_caption.jpg)
+
+*Two screenshots by Claude Code, of 23 and 30 December. In both of them the ring has nearly reached its full size.*
+
+So a look is not enough either. The next prompt said ([all of it](docs/junie-prompts/04_results.md)):
+
+> Make the layout testable instead of eyeballed
+
+It asked for a list of boxes, one for each thing on the screen at its largest size, and for a test that no two boxes overlap.
+Junie built both, and [added a test of its own](docs/junie-sessions/04_results.md#every-frame): it draws the whole animation and
+complains about everything that leaves its box. Both tests are still in the game, nearly unchanged.
+
+## What was thrown out, and why
+
+**The difficulty.** Junie had warned us, in [the report of its second run](docs/junie-sessions/01_logic.md#playtest):
+
+> **Playtest this:** off-beat notes use the long "flick" jumps, leaving about 0.2 s to travel half the screen height or more.
+> That may be too hard.
+
+(A note is a target. Off-beat notes come between two beats, and the player has those 0.2 seconds to get there.) We had it
+shorten these jumps, and never asked how many targets a real person would hit. Five days later 92 tests were green, and the
+human played for the first time and said: far too hard, no fun at that level. The specification was ours, and Junie had built it
+as written. A simulated beginner with human reaction times hit 13% of the targets. Today it hits 93% ([the whole
+table](docs/DESIGN.md#the-first-time-far-too-hard)).
+
+**The orb.** Later that day 104 tests were green. The human played again, could enjoy it now, and found one part monotonous: the
+19 seconds in which the mouse follows an orb, without a click and without a decision. It is gone, and the crowd throws a beach
+ball instead.
+
+So this is what we learned about green tests. One of them can ask for the wrong number. They do not see the screen. And they are
+never bored.
+
+## Put a bug back yourself
+
+The wrong number cannot come back, because the orb is gone and every miss is a hole now. But you can bring back the ring that
+ran through the caption. All it takes is Node.js (we use version 20) and this folder. In `src/screens.js`, line 9, the button
+PLAY AGAIN has `y: 0.845` and `reach: 0.35`. Give it its old place and its old ring, `y: 0.83` and `reach: 0.55`. Then:
 
 ```
-measure song -> write spec -> Junie task -> node --test (Junie) -> headless browser playtest
-                                   ^                                        |
-                                   +---------- findings as next task -------+
+$ node --test --test-reporter=tap tests/layout.test.js
+not ok 2 - no two boxes intersect and all are inside the 16:9 field with a margin
+  error: 'again (x 0.730..1.048, y 0.671..0.989) {...} meets caption (x 0.636..1.141, y 0.672..0.693)'
 ```
 
-## Task log
+What we had to find in a picture, the test now says in words: the button with its ring (`again`) meets the line under the
+letters (`caption`). It takes about a second.
 
-| # | Prompt | What Junie did | Result | Tokens | Cost (USD) |
+---
+
+# The record
+
+**Setup.** Junie CLI 26.12.2 on WSL2 Ubuntu, run from the terminal (not inside an IDE) with our own Anthropic key, model
+`claude-sonnet-5-6`. Junie gave small side jobs to other Claude models, and the numbers include them. It wrote
+[`.junie/guidelines.md`](.junie/guidelines.md) in its first run and worked from it afterwards. One rule there: the logic of the
+game never touches the page, and that is why it could be tested without a browser. The prompts are in
+[`docs/junie-prompts/`](docs/junie-prompts/), word for word except for one local path. (The song that they mention, with a
+licence of its own, was replaced on 25 December. Everything here is MIT now.) Nothing had been committed to git yet when Junie
+worked on it, and the public history begins on 29 December. So the times, tokens and costs on this page come from Junie CLI's
+own session data, and so do the old versions of the files that we compared with today's.
+
+**The loop.** Claude Code writes the specification, Junie builds it and runs its tests, Claude Code plays it in a real browser,
+and what it finds is the next task.
+
+**Task log.**
+
+| # | Task | Result | Time | Tokens | US dollars |
 |---|---|---|---|---|---|
-| 0 | `00_smoke.md` | Scaffold: LICENSE, index.html, pulsing canvas, `.junie/guidelines.md` | 4 files, worked first time | 59,821 | 0.10 |
-| 1 | `01_logic.md` | Pure logic: seeded RNG, "GG" stroke sampler, chart generator, judgement/score reducer, leaderboard; tests | 5 modules, 27 tests green; 148 notes + 48 tracking beats | 694,625 | 0.64 |
-| 2 | `02_game.md` | Whole playable game: audio clock, renderer, 3 screens, bot, URL hooks; a `node:vm` smoke test that plays a full run with a fake clock | 1,783 lines, 50 tests green; **first real-browser run had 0 console errors and the bot reached max score** | 2,205,605 | 1.57 |
-| 3 | `03_polish.md` | 9 playtest fixes (rank retune by simulation, attract demo, milestone effect, off-beat jumps, fullscreen, unattended-run leaks) + README | 57 tests green; verified again in Chromium | 2,079,947 | 1.13 |
-| 4 | `04_results.md` | RESULTS screen rebuilt as data: `resultsLayout()` returns a named box for every element at its largest animated size; `tests/layout.test.js` asserts that no two boxes intersect and that every drawn frame stays inside its box; rank as a hexagon badge, pen-order reveal of the GG | Overlap bug from the playtest gone; 64 tests green; Junie checked its own screenshots in headless Chromium, including a 1024x576 worst case | 2,031,401 | 1.20 |
-| | | | **Total** | 7.07 M | **4.64** |
+| 0 | [A skeleton](docs/junie-prompts/00_smoke.md) | 4 files | 0:24 | 0.06 M | 0.10 |
+| 1 | [The rules as pure functions](docs/junie-prompts/01_logic.md) | 5 modules, 27 tests: the letters, the list of targets, judgement and score, the leaderboard | 4:13 | 0.69 M | 0.64 |
+| 2 | [The whole playable game](docs/junie-prompts/02_game.md) | 6 scripts, 50 tests. In the first run in a real browser there were no console errors | 9:50 | 2.21 M | 1.57 |
+| 3 | [Nine repairs after a playtest](docs/junie-prompts/03_polish.md) | 57 tests, and the README | 8:37 | 2.08 M | 1.13 |
+| 4 | [The result screen as data](docs/junie-prompts/04_results.md) | 64 tests, `tests/layout.test.js` among them. Junie checked its own screenshots in Chromium | 7:51 | 2.03 M | 1.20 |
+| | **Total** (of the unrounded numbers) | | 31 min | 7.07 M | **4.63** |
 
-## What worked
+**Who did what.**
 
-- **Spec first, then one large task.** Junie built the whole state machine from `DESIGN.md`
-  in a single run and reported every place where it had to choose ("bursts are due on
-  consecutive beats", "the multiplier counts the current hit"). Those notes were more useful
-  than the code diff for deciding the next step.
-- **Junie tested what it could not see.** It had no browser in task 2, so it wrote a smoke test
-  that loads every script into a `node:vm` context with a fake canvas and advances a fake clock
-  through ATTRACT -> PLAY -> RESULTS -> ATTRACT. That test is why the first browser run was clean.
-  It also recorded the drawing calls, turned them into pictures with a small script of its own,
-  looked at them and fixed three things it saw there: names that overlapped on the results board,
-  a hit word that covered its target, and a demonstration that was too bright. (The scripts were
-  temporary, Junie removed them again.)
-- **Junie flagged design risks on its own**: "off-beat notes leave 0.2 s to travel half the
-  screen — playtest this", and after the fix, "the note *after* the off-beat has the same problem".
-  Both became rules in the chart generator.
-- **Simulation as a design tool.** The rank curve was retuned by asking Junie to simulate bots at
-  50/65/80/90/97% hit rate and to keep the simulation as a test (`tests/rank.test.js`).
-- **`.junie/guidelines.md`** kept the hard constraints (file://, classic scripts, no
-  dependencies, English UI, no third-party marks) in force across all four sessions without
-  repeating them.
+- **Junie** wrote every script in `src/` and every test of the first version. (The file with the measured data of the song was
+  given to it.) `src/main.js` has not changed at all since then.
+- **Claude Code** wrote `docs/DESIGN.md`, which Junie kept up to date in tasks 2 to 4, and changed the game in five passes
+  without Junie: sound and light, a crowd and a second screen, a song of our own, easier targets, and the beach ball in place of
+  the orb.
+- **The human** chose what to build, and played. "Far too hard" and "monotonous" were the two verdicts that changed the game
+  most.
 
-## Who did what (honest split)
+**What else worked**
 
-- **Junie** wrote the game: every file in `src/`, `tests/`, `README.md`, `LICENSE` and
-  `.junie/guidelines.md` in tasks 0-3, and the RESULTS screen and its layout test in task 4.
-- **Claude Code** wrote `docs/DESIGN.md` and `assets/song.js`, measured the music, ran the
-  playtests, and after task 3 made one polish pass by hand: layered sound effects and a limiter in
-  `src/audio.js`, the backdrop (glow, heavier grid lines, vignette), richer hit bursts and outlined
-  judgement words in `src/render.js`, and the matching stubs in `tests/smoke.test.js`. It also ran
-  the difficulty simulation below.
-- **Second pass by Claude Code (2026-12-24, no Junie):** `src/venue.js` (lights, section colours,
-  crowd), `src/logic/gallery.js`, `board.html` (second screen), `tests/gallery.test.js`, and small
-  edits in `src/screens.js` (hit traces fade, dark band behind the caption, smaller labels on the
-  two buttons so that wider fonts fit), `src/game.js` (keeps the drawing) and
-  `tests/browser.test.js` (one more module); then the title logo and heavier fonts in `src/render.js`
-  (they looked thin in Chrome on Windows), the matching stub in `tests/smoke.test.js`, and louder combo
-  chime and tracking tick in `src/audio.js`. Reason for the first part: a check of the running game showed that the
-  letters were readable long before the ending, although our own text called them a surprise, and
-  that the lower third of the screen was empty.
-- **Third pass by Claude Code (2026-12-25, no Junie): the song.** The first version used an existing
-  song. It was replaced by one written for the game, for two reasons: every part of the entry should be
-  ours to publish, and with a score of its own the song can react to the player. (The licence
-  line about the old song in `docs/junie-prompts/03_polish.md` is history: everything here is MIT now.) New: `tools/song/`
-  (score, instruments, arrangement, signal processing) and `tools/make_song.js`, a rewritten
-  `src/audio.js` (two halves, melody gate, clock), `assets/song.js`, `tests/song.test.js`,
-  `tests/audio.test.js`; the fake browser moved from `tests/smoke.test.js` to `tests/fake_browser.js` and
-  learned to say what would be heard. Small edits in `src/game.js`, `src/screens.js` (the bar on top
-  records the run) and `src/logic/play.js`. Junie's chart generator was not touched: the new song only
-  gave it other data, and it still built 148 targets and 48 tracking beats.
-- **Fourth pass by Claude Code (2026-12-28, no Junie): the difficulty.** The entrant played the game and found it far too
-  hard. `src/logic/chart.js` was rebuilt around Junie's generator (its placement of targets on the two letters and its
-  pair swapping are still there): 77 targets at an even pace, numbers in fours, and gold on top. `src/logic/judge.js` got wider
-  windows, the heat that brings the gold, and a rank that follows from the accuracy alone; `src/logic/play.js` the gold and a
-  small tolerance around the edge. In `src/screens.js` only the next target is lit. The tests of these files were rewritten to match.
-  A second Claude agent that had not seen the making then played it as a first-time visitor; its findings (a mouse resting at the
-  orb was taken for an empty booth, the word `CLICK` came too early, no clear end) are fixed as well. `src/how.js`, the three small films
-  that show how to play, is from the same day. 104 tests passed then.
-- **Fifth pass by Claude Code (2026-12-28, no Junie): the beach ball.** The entrant played again and said that the game can
-  be enjoyed now, but that the part with the orb is monotonous. The orb came from our spec, not from Junie; Junie had built it as
-  it was written there. It is gone, with its code and its tests. In its place the crowd throws a beach ball
-  (`docs/DESIGN.md`, sections 4b and 10). New: `src/logic/ball.js` (the flight of the balls), `src/beachball.js` (what they
-  look like), `tests/ball.test.js`. Changed: `src/logic/chart.js` (91 targets, the places of the balls, new places for the
-  others; the pair swapping now also accepts a swap that makes it a little worse at first), `src/logic/play.js` and
-  `src/logic/judge.js` (a click on a ball in the air, the pumping, no heat from the balls), `src/game.js`, `src/screens.js`,
-  `src/render.js`, `src/venue.js` (hands go up), `src/audio.js` (five new sounds), `src/how.js` (the third film), and the
-  tests that go with them. Small things: `src/logic/shape.js` (the path of the orb is gone, distances are worked out
-  faster), `src/logic/board.js` and `src/logic/gallery.js` (new keys, because older scores do not compare), `assets/song.js`
-  (name and caption of the section; the music is the same) and one or two script lines in `index.html` and `board.html`. The
-  simulated players had to be mended as well: whoever waited for a ball did not see the gold that came up
-  meanwhile. Only then did they show that the easy balls made everybody too hot for the last chorus. Another Claude agent
-  that had not seen the making then played the new version as a visitor and as a judge (a script moved the mouse). It found
-  that a double click on a ball was called too early, that the full giant ball stopped answering, that nobody could have the
-  whole melody, and that the play stood still for two silent seconds at the end. All of that is mended too, mostly in
-  `src/logic/play.js`, `src/game.js` and `src/screens.js`, and `tests/screen.test.js` is new. 135 tests pass.
+- **Junie drops its own ideas quickly.** Its first list of targets had some on top of each other. Its first repair, a rule of
+  thumb, still left three overlaps. After twenty seconds it threw that rule out [and took another
+  one](docs/junie-sessions/01_logic.md#density): swap two targets, keep the swap if it helps, go on until nothing helps. That
+  one is still in the game, as the last step of a longer repair.
+- **Test first.** For the jumps that "may be too hard", Junie wrote the test, [saw it fail](docs/junie-sessions/02_game.md#jump)
+  at a jump of 0.62 screen heights, and then shortened the jumps.
+- **Two agents in one folder.** Task 4 named the files that Claude Code was changing at the same time: "do not change those
+  files, and if the smoke test fails for a reason inside them, say so instead of fixing it." It did fail, because the new
+  backdrop used a drawing command that the simulated browser of the test did not know. Junie left it alone and [wrote it in its
+  report](docs/junie-sessions/04_results.md#not-mine).
 
-## Difficulty check of the first version (simulation, not a human playtest)
-
-What we looked at before a person had played it. 200 simulated runs per row; "good %" is the share of hits that are
-GOOD instead of PERFECT.
-
-| Hit rate | Good 0% | Good 30% | Good 50% |
-|---|---|---|---|
-| 50% | C (156) / D (44) | D | D |
-| 65% | C | C | C (125) / D (75) |
-| 80% | B | C | C |
-| 90% | A | B | C |
-| 97% | S | A (89) / B (111) | B (141) / C (59) |
-| 100% | S | A (151) / S (49) | B (164) / A (36) |
-
-Reading: the ranks are well spread when every hit is PERFECT, but GOOD hits are punished hard (a
-third of the value, and a third in the accuracy). A real player who hits everything but is often
-70-150 ms off would see B or C. We left it unchanged until a person had played it.
-
-**What this check missed:** it asks what rank a hit rate gets, not what hit rate a person gets. When the entrant played the
-game, it was far too hard. The second simulation has a hand that needs time and eyes that need time (400 plays each):
-
-| Simulated person | Targets hit, first version | Targets hit now |
-|---|---|---|
-| never plays games | 2% | 91% |
-| first time with this kind of game | 13% | 93% |
-| average | 20% | 95% |
-| plays shooters | 51% | 98% |
-| very good | 93% | 100% |
-
-## What needed a human or a second agent
-
-- The idea that the shots should play the melody, and a song that allows it.
-- Looking at the screen: "the demo is too dim", "the combo banner hides targets", "60% accuracy
-  should not be rank D". None of these can be found by unit tests.
-- Playing it. "Far too hard" came from the first person with a mouse in the hand, after 92 green tests. "Monotonous" came from
-  the same person, after 104.
+**What did not work at first.** Junie saw on its drawings that the demonstration behind the title was too dim. It made the
+demonstration a little brighter, but did not look at a new drawing of it. In a real browser it was still "almost invisible", and
+it became an item of the next prompt.

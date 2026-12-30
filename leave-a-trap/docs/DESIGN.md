@@ -1,6 +1,6 @@
 # LEAVE A TRAP — design notes (v7.1)
 
-**One line:** three nights, three treasures, THE END. Steal the loot, leave a trap for the thieves who want it too, and pull the rope when they come running. Every trap you leave helps you at the end of the night and stands in your own way at the beginning of the next one.
+**One line:** three nights, three treasures, THE END. Steal the loot, leave a trap for the thieves who want it too, and pull the rope when they come running. Every trap you leave helps you at the end of the night and stands in your way at the beginning of the next one.
 
 One player, mouse only. A game takes about two minutes: 1:53 from START to THE END for beginners (median; one in twenty takes more than 2:20), 1:31 for average players. Whoever falls all the time, chooses nothing and never clicks is through in less than five minutes. It ends by itself, and after the end there is only the title.
 
@@ -57,7 +57,7 @@ Then a card shows the stars, the treasure flies to its place, a bar fills up, an
 - With one rope the number stands in words: WAIT..., 2 IN REACH, 4 IN REACH. With several ropes every trap shows its own number in a bubble that points at it. The big bright one with the little mouse is the one that a click pulls, and its trap has a thick yellow rim. The others are small and pale. No bubble is closer to another trap of his than to its own. A rope that cannot get anybody any more says NOBODY LEFT. The thief who plays by himself on the title shows only the number that he is going to pull.
 - **The bright number stays with its trap** until it falls, or until another trap has had more for a third of a second. So it does not move away while the finger is on its way.
 - **While a click would get somebody, time runs slower:** at half speed on the first night, at three quarters on the second, at full speed on the third. The first time there has to be time to understand what the number means.
-- The number is what the click gets, always. It would flicker faster than anybody can click, so a click up to a quarter of a second late still counts for the best moment that has just gone by, and the number stays up that long. For a blink everybody stands still, so nobody jumps back. Time is never rolled back before an earlier pull.
+- The number is what the click gets, with one exception: a click in the blink after a trap went off by itself (see "One click is one trap" below). It would flicker faster than anybody can click, so a click up to a quarter of a second late still counts for the best moment that has just gone by, and the number stays up that long. For a blink everybody stands still, so nobody jumps back. Time is never rolled back before an earlier pull.
 - A strike that catches nobody does not count: MISSED!, and the trap is set again. The first one that catches somebody was it: the rope falls down and the trap goes to sleep.
 - Whoever is caught is gone for the other ropes.
 - Whoever does not click sees the traps go off by themselves, as late as possible, but so that every one of them still gets somebody. This is worked out for all ropes together, in small bites while HERE THEY COME! is on the screen. Such a trap says BY ITSELF, its rope has another colour, and the hand of the thief does not move. After a click the bright number jumps up instead.
@@ -90,7 +90,7 @@ The best jokes happen when their author is not there. So the room has a camera.
 - Every fall is recorded: the last three seconds, where the thief was fifteen times a second and what the
   traps around were doing, in half a kilobyte of letters and numbers (`js/cctv.js`). No video, no picture
   of anybody: the screen plays the scene again from the numbers.
-- The camera also judges. One step from the loot, dodged two traps and met the third, waited three seconds
+- The camera also judges. Dodged two traps and met the third, waited three seconds
   for this, already past it and came back, the same trap twice, caught by the own trap: each has its own dry
   line, and the rarer ones count for more.
 - **The clip** runs like the tape of a night guard: snow, the scene as it happened, the catch, the tape goes
@@ -116,15 +116,15 @@ The tests let 24 games in a row fill the room, three own traps each, and check t
 
 `tests/promises.test.js` was written by a second pair of eyes, whose only job was to break these:
 
-1. The number beside the trap is what the click gets, for every trap, anywhere, also when the click comes late.
+1. The number beside the trap is what the click gets, for every trap, anywhere, also when the click comes a quarter of a second late. (Not in the blink after a trap went off by itself: such a click was meant for that one, and pulls nothing.)
 2. After any sixty visitors there is a way to the loot, and whoever walks it is not hit.
 3. Nobody gets stuck and nobody leaves the floor, whatever the light does.
 4. Nobody is hit or bumped into at the start or at the loot.
-5. A trap counts every thief once, and a visitor's trap is not sent away before it has met its eight.
+5. A trap counts every thief once, and a visitor's trap is not sent away before it has met its eight, as long as another one can go.
 
 The third one was broken then. With the light straight behind a cannon or a laser the thief leaned against its body and stood
 there, and close to a wall he could be pushed into it. Now he runs around it, by the side that is open. The same
-pass showed the thieves of the finale running through the body of the new trap or hopping across it, up to 98
+pass showed that a thief of the finale could run through the body of the new trap or hop across it, up to 98
 pixels in one picture. They run around it now, and a test measures their longest step.
 
 ## What the player sees
@@ -230,9 +230,9 @@ What measuring and outside reviews (separate AI agents that had not seen the mak
 - The search for a way to the loot used to look for a way out as well. In 160 rooms with 11,321 free tiles both searches gave the same answer for every tile, so only the way in is searched now.
 - Then another AI agent went through that version as a first-time visitor. One click too early and the trap never went off by itself any more: 0 of 8. WAIT... stood there when nobody was left. Both are mended.
 
-**The same person, a second time (v7, 2026-12-28).** He played v6, alone again, and wrote (translated): "Much easier to understand. Maybe my assumption is wrong, but is this not a game to be enjoyed alone? It still goes on for ever, so I did not know where to stop."
+**The same person, a second time (v7, 2026-12-28).** The owner played v6, alone again, and wrote (translated): "Much easier to understand. Maybe my assumption is wrong, but is this not a game to be enjoyed alone? It still goes on for ever, so I did not know where to stop."
 
-It was the second time that "it goes on for ever" came up, and v6 already had a finish line with a flag. So a bigger sign would not have helped. The reason was in the structure: a play was 40 seconds long, ended with two buttons that started the same thing again, and nothing added up to anything. The game had been made for a queue, and he sat in front of it alone, like everybody will who tries it on a web page.
+It was the second time that "it goes on for ever" came up, and v6 already had a finish line with a flag. So a bigger sign would not have helped. The reason was in the structure: a play was 40 seconds long, ended with two buttons that started the same thing again, and nothing added up to anything. The game had been made for a queue, and the owner sat in front of it alone, like everybody will who tries it on a web page.
 
 - **A goal that is visible from the first second:** three treasures and an island. The flag and the word FINISH are gone.
 - **Something that grows:** more traps, more thieves, more ropes, and a room of another colour every night. What you do on one night is there on the next: your traps, and your own footsteps as a copycat.
